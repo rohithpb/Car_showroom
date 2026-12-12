@@ -1,35 +1,53 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Gauge, CheckCircle2, Shield, Zap, Compass, Check } from 'lucide-react';
+import { Gauge, Compass, Check, ArrowUpRight } from 'lucide-react';
+import { formatPrice } from '../data/cars';
 
-export const SpecsPanel = ({ car }) => {
-  const [activeTab, setActiveTab] = useState(car.specCategories[0].id);
+export const SpecsPanel = ({ car, hideDetailLink = false }) => {
+  const categories = car.specCategories || [];
+  const [activeTab, setActiveTab] = useState(categories[0]?.id || 'powertrain');
 
-  const currentCategory = car.specCategories.find((cat) => cat.id === activeTab) || car.specCategories[0];
+  useEffect(() => {
+    if (categories.length > 0 && !categories.some((c) => c.id === activeTab)) {
+      setActiveTab(categories[0].id);
+    }
+  }, [car.id, categories, activeTab]);
+
+  const currentCategory =
+    categories.find((cat) => cat.id === activeTab) || categories[0] || { name: 'SPECS', specs: [] };
   const isGreen = car.accentColor === '#22c55e';
   const isOrange = car.accentColor === '#ff8000';
   const isRed = car.accentColor === '#ff2800';
 
   return (
     <div className="flex flex-col justify-center w-full max-w-xl mx-auto" id={`${car.id}-specs`}>
-      {/* Top Category Badge */}
-      <div className="flex items-center gap-2.5 mb-1.5">
-        <span
-          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-sm font-display font-bold text-[11px] uppercase tracking-wider border ${
-            isRed
-              ? 'bg-[#ff2800]/15 border-[#ff2800]/30 text-[#ff2800]'
-              : isOrange
-              ? 'bg-[#ff8000]/15 border-[#ff8000]/30 text-[#ff8000]'
-              : isGreen
-              ? 'bg-[#22c55e]/15 border-[#22c55e]/30 text-[#22c55e]'
-              : 'bg-[#ff1379]/15 border-[#ff1379]/30 text-[#ff1379]'
-          }`}
-        >
-          {car.category}
-        </span>
-        <span className="text-[11px] font-mono tracking-wider text-gray-400 uppercase">
-          MODEL: {car.modelCode}
-        </span>
+      {/* Top Category Badge & Price */}
+      <div className="flex items-center justify-between gap-2.5 mb-1.5 flex-wrap">
+        <div className="flex items-center gap-2.5">
+          <span
+            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-sm font-display font-bold text-[11px] uppercase tracking-wider border ${
+              isRed
+                ? 'bg-[#ff2800]/15 border-[#ff2800]/30 text-[#ff2800]'
+                : isOrange
+                ? 'bg-[#ff8000]/15 border-[#ff8000]/30 text-[#ff8000]'
+                : isGreen
+                ? 'bg-[#22c55e]/15 border-[#22c55e]/30 text-[#22c55e]'
+                : 'bg-[#ff1379]/15 border-[#ff1379]/30 text-[#ff1379]'
+            }`}
+          >
+            {car.category}
+          </span>
+          <span className="text-[11px] font-mono tracking-wider text-gray-400 uppercase">
+            MODEL: {car.modelCode}
+          </span>
+        </div>
+
+        {car.price ? (
+          <span className="text-sm font-display font-black italic text-[#00e5ff]">
+            {formatPrice(car.price)}
+          </span>
+        ) : null}
       </div>
 
       {/* Vehicle Heading */}
@@ -39,7 +57,7 @@ export const SpecsPanel = ({ car }) => {
             {car.name}
           </h2>
           <span className="text-[10px] font-mono text-[#00e5ff] font-bold tracking-widest uppercase border border-[#00e5ff]/30 px-1.5 py-0.5 rounded bg-[#00e5ff]/10">
-            {car.modelCode}
+            {car.status || car.modelCode}
           </span>
         </div>
         <p className="mt-1 text-[11px] sm:text-xs font-display tracking-widest text-gray-300 uppercase font-semibold">
@@ -54,7 +72,7 @@ export const SpecsPanel = ({ car }) => {
 
       {/* Performance Metric Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-2">
-        {car.metrics.map((metric) => (
+        {(car.metrics || []).map((metric) => (
           <div
             key={metric.label}
             className="p-1.5 px-2 rounded bg-[#0c0f16] border border-white/10 flex flex-col justify-between"
@@ -78,36 +96,42 @@ export const SpecsPanel = ({ car }) => {
       </p>
 
       {/* Category Tabs */}
-      <div className="flex items-center gap-1 p-0.5 bg-black/60 border border-white/10 rounded mb-2 overflow-x-auto">
-        {car.specCategories.map((cat) => (
-          <button
-            key={cat.id}
-            onClick={(e) => {
-              e.stopPropagation();
-              setActiveTab(cat.id);
-            }}
-            className={`flex-1 min-w-[85px] py-1 px-2 rounded text-[10px] font-display font-bold italic tracking-wider uppercase transition-colors cursor-pointer text-center ${
-              activeTab === cat.id
-                ? isRed
-                  ? 'bg-[#ff2800] text-white font-extrabold shadow-[0_0_12px_rgba(255,40,0,0.4)]'
-                  : isOrange
-                  ? 'bg-[#ff8000] text-black font-extrabold shadow-[0_0_12px_rgba(255,128,0,0.4)]'
-                  : isGreen
-                  ? 'bg-[#22c55e] text-black font-extrabold shadow-[0_0_12px_rgba(34,197,94,0.4)]'
-                  : 'bg-[#ff1379] text-white shadow-[0_0_12px_rgba(255,19,121,0.4)]'
-                : 'text-gray-400 hover:text-white hover:bg-white/5'
-            }`}
-          >
-            {cat.name}
-          </button>
-        ))}
-      </div>
+      {categories.length > 0 && (
+        <div className="flex items-center gap-1 p-0.5 bg-black/60 border border-white/10 rounded mb-2 overflow-x-auto">
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveTab(cat.id);
+              }}
+              className={`flex-1 min-w-[85px] py-1 px-2 rounded text-[10px] font-display font-bold italic tracking-wider uppercase transition-colors cursor-pointer text-center ${
+                activeTab === cat.id
+                  ? isRed
+                    ? 'bg-[#ff2800] text-white font-extrabold shadow-[0_0_12px_rgba(255,40,0,0.4)]'
+                    : isOrange
+                    ? 'bg-[#ff8000] text-black font-extrabold shadow-[0_0_12px_rgba(255,128,0,0.4)]'
+                    : isGreen
+                    ? 'bg-[#22c55e] text-black font-extrabold shadow-[0_0_12px_rgba(34,197,94,0.4)]'
+                    : 'bg-[#ff1379] text-white shadow-[0_0_12px_rgba(255,19,121,0.4)]'
+                  : 'text-gray-400 hover:text-white hover:bg-white/5'
+              }`}
+            >
+              {cat.name}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Technical Specifications Box */}
       <div className="rounded-lg bg-[#0a0d13] border border-white/10 px-3 py-2 mb-1.5">
         <div className="flex items-center justify-between pb-1 mb-1 border-b border-white/10 text-[11px] font-display tracking-wider uppercase text-gray-400">
           <span className="flex items-center gap-1.5 text-white font-bold">
-            <Gauge className={`w-3 h-3 ${isRed ? 'text-[#ff2800]' : isOrange ? 'text-[#ff8000]' : isGreen ? 'text-[#22c55e]' : 'text-[#ff1379]'}`} />
+            <Gauge
+              className={`w-3 h-3 ${
+                isRed ? 'text-[#ff2800]' : isOrange ? 'text-[#ff8000]' : isGreen ? 'text-[#22c55e]' : 'text-[#ff1379]'
+              }`}
+            />
             {currentCategory.name}
           </span>
           <span className="text-[10px] font-mono text-[#00e5ff] flex items-center gap-1">
@@ -125,7 +149,7 @@ export const SpecsPanel = ({ car }) => {
             transition={{ duration: 0.15 }}
             className="divide-y divide-white/5"
           >
-            {currentCategory.specs.map((spec) => (
+            {(currentCategory.specs || []).map((spec) => (
               <div
                 key={spec.label}
                 className="py-0.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2 text-[10.5px] leading-tight"
@@ -151,11 +175,15 @@ export const SpecsPanel = ({ car }) => {
       {/* Key Architectural & Engineering Highlights */}
       <div className="space-y-1">
         <div className="text-[10.5px] font-display font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
-          <Compass className={`w-3 h-3 ${isRed ? 'text-[#ff2800]' : isOrange ? 'text-[#ff8000]' : isGreen ? 'text-[#22c55e]' : 'text-[#ff1379]'}`} />
+          <Compass
+            className={`w-3 h-3 ${
+              isRed ? 'text-[#ff2800]' : isOrange ? 'text-[#ff8000]' : isGreen ? 'text-[#22c55e]' : 'text-[#ff1379]'
+            }`}
+          />
           KEY ENGINEERING HIGHLIGHTS
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
-          {car.technicalHighlights.map((highlight, idx) => (
+          {(car.technicalHighlights || []).map((highlight, idx) => (
             <div
               key={idx}
               className="px-2 py-1 bg-white/[0.02] border border-white/5 rounded text-[10.5px] text-gray-300 font-display font-medium tracking-wide flex items-center gap-1.5 leading-tight"
@@ -170,6 +198,22 @@ export const SpecsPanel = ({ car }) => {
           ))}
         </div>
       </div>
+
+      {!hideDetailLink && (
+        <div className="mt-3 pt-2 border-t border-white/10 flex items-center justify-between">
+          <span className="text-[10px] font-mono text-gray-400">
+            STOCK: {car.stockNumber || car.id}
+          </span>
+          <Link
+            to={`/cars/${car.id}`}
+            onClick={(e) => e.stopPropagation()}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#ff1379]/15 border border-[#ff1379]/40 hover:bg-[#ff1379] text-white text-[11px] font-display font-bold italic uppercase tracking-widest transition-all"
+          >
+            <span>Gallery, EMI & Test Drive</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      )}
     </div>
   );
 };

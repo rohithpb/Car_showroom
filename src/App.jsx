@@ -1,16 +1,28 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { CarShowcase } from './components/CarShowcase';
 import { AboutCollection } from './components/AboutCollection';
 import { Footer } from './components/Footer';
 import { GarageView } from './components/GarageView';
-import { defenderCar, urusCar, mclarenCar, laFerrariCar } from './data/cars';
+import { CompareModal } from './components/CompareModal';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { CarDetailPage } from './pages/CarDetailPage';
+import { AdminLoginPage } from './pages/admin/AdminLoginPage';
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
+import { VehicleFormPage } from './pages/admin/VehicleFormPage';
+import { useShowroom } from './context/ShowroomContext';
+import { mapCategoryToNavBucket } from './data/cars';
 
-export default function App() {
+function PublicShowroomHome({ initialView = 'home' }) {
+  const { vehicles } = useShowroom();
+  const location = useLocation();
+
   const [currentView, setCurrentView] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return window.location.hash.startsWith('#garage') ? 'garage' : 'home';
+    if (initialView === 'garage') return 'garage';
+    if (typeof window !== 'undefined' && window.location.hash.startsWith('#garage')) {
+      return 'garage';
     }
     return 'home';
   });
@@ -26,6 +38,12 @@ export default function App() {
   });
 
   useEffect(() => {
+    if (initialView === 'garage') {
+      setCurrentView('garage');
+    }
+  }, [initialView]);
+
+  useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash;
       if (hash.startsWith('#garage')) {
@@ -38,14 +56,15 @@ export default function App() {
           setActiveCategory('hypercar');
         } else if (hash.startsWith('#suv')) {
           setActiveCategory('suv');
-        } else if (hash === '' || hash.startsWith('#home')) {
+        } else if (hash === '' || hash.startsWith('#home') || hash.startsWith('#inventory')) {
           setActiveCategory('all');
         }
       }
     };
+    handleHashChange();
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []);
+  }, [location.hash]);
 
   const handleNavigate = (view) => {
     setCurrentView(view);
@@ -64,28 +83,23 @@ export default function App() {
       setCurrentView('home');
     }
     setActiveCategory(category);
-    if (category === 'all') {
-      window.location.hash = '#home';
-      setTimeout(() => {
-        const target = document.getElementById('showcase') || document.getElementById('all-cars');
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth' });
-        }
-      }, 60);
-    } else {
-      window.location.hash = `#${category}`;
-      setTimeout(() => {
-        const target = document.getElementById(category) || document.getElementById('showcase');
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth' });
-        }
-      }, 60);
-    }
   };
+
+  // Show featured cars in Hero Showcase (or all if none marked featured)
+  const showcasePool = useMemo(() => {
+    const featuredCars = vehicles.filter((v) => v.featured);
+    return featuredCars.length > 0 ? featuredCars : vehicles;
+  }, [vehicles]);
+
+  const displayedShowcaseCars = useMemo(() => {
+    if (activeCategory === 'all') return showcasePool;
+    return vehicles.filter(
+      (v) => mapCategoryToNavBucket(v.filterCategory || v.category) === activeCategory
+    );
+  }, [activeCategory, showcasePool, vehicles]);
 
   return (
     <div className="relative min-h-screen bg-[#050608] text-white selection:bg-[#ff1379] selection:text-white">
-      {/* Navigation (HOME, SUV, SUPERCAR, HYPERCAR, GARAGE) */}
       <Navbar
         currentView={currentView}
         activeCategory={activeCategory}
@@ -93,70 +107,72 @@ export default function App() {
         onSelectCategory={handleCategorySelect}
       />
 
-      {/* View Architecture: Isolated GARAGE route OR Home Showcase with Category views */}
       {currentView === 'garage' ? (
         <GarageView onBackToHome={() => handleNavigate('home')} />
       ) : (
         <>
           <main>
-            {/* Section 1: Opening Hero */}
             <Hero />
 
-            {/* Target anchor for hero scrolling */}
             <div id="showcase" className="scroll-mt-20" />
 
-            {/* When activeCategory === 'all' (HOME clicked): SHOW ALL CARS */}
-            {activeCategory === 'all' && (
-              <div id="all-cars" className="relative scroll-mt-20">
-                {/* 1. Defender OCTA 360 Showcase */}
-                <CarShowcase car={defenderCar} sectionId="defender" />
+            <div
+              id={activeCategory === 'all' ? 'all-cars' : activeCategory}
+              className="relative scroll-mt-20"
+            >
+              {displayedShowcaseCars.map((car) => (
+                <CarShowcase key={car.id} car={car} sectionId={car.id} />
+              ))}
+            </div>
 
-                {/* 2. Lamborghini Urus Performante 360 Showcase */}
-                <CarShowcase car={urusCar} sectionId="urus" />
-
-                {/* 3. McLaren 720S 360 Showcase */}
-                <CarShowcase car={mclarenCar} sectionId="mclaren" />
-
-                {/* 4. Ferrari LaFerrari 360 Showcase */}
-                <CarShowcase car={laFerrariCar} sectionId="laferrari" />
-              </div>
-            )}
-
-            {/* When activeCategory === 'suv' (SUV clicked): SHOW ONLY DEFENDER & URUS */}
-            {activeCategory === 'suv' && (
-              <div id="suv" className="relative scroll-mt-20">
-                {/* Defender OCTA 360 Showcase */}
-                <CarShowcase car={defenderCar} sectionId="defender" />
-
-                {/* Lamborghini Urus Performante 360 Showcase */}
-                <CarShowcase car={urusCar} sectionId="urus" />
-              </div>
-            )}
-
-            {/* When activeCategory === 'supercar' (SUPERCAR clicked): SHOW ONLY MCLAREN 720S */}
-            {activeCategory === 'supercar' && (
-              <div id="supercar" className="relative scroll-mt-20">
-                {/* McLaren 720S 360 Showcase */}
-                <CarShowcase car={mclarenCar} sectionId="mclaren" />
-              </div>
-            )}
-
-            {/* When activeCategory === 'hypercar' (HYPERCAR clicked): SHOW FERRARI LAFERRARI */}
-            {activeCategory === 'hypercar' && (
-              <div id="hypercar" className="relative scroll-mt-20">
-                {/* Ferrari LaFerrari 360 Showcase */}
-                <CarShowcase car={laFerrariCar} sectionId="laferrari" />
-              </div>
-            )}
-
-            {/* Section 4: About The Collection */}
             <AboutCollection />
           </main>
 
-          {/* Section 6: Minimal Footer (Home View Only) */}
           <Footer />
         </>
       )}
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <>
+      <Routes>
+        <Route path="/" element={<PublicShowroomHome initialView="home" />} />
+        <Route path="/garage" element={<PublicShowroomHome initialView="garage" />} />
+        <Route path="/cars/:id" element={<CarDetailPage />} />
+
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <AdminDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/vehicles/new"
+          element={
+            <ProtectedRoute>
+              <VehicleFormPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/vehicles/edit/:id"
+          element={
+            <ProtectedRoute>
+              <VehicleFormPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+
+      <CompareModal />
+    </>
   );
 }

@@ -1,0 +1,18 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Public showroom inventory can be read by anyone; only signed-in admins can modify
+    match /vehicles/{vehicleId} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null;
+    }
+
+    // Visitors can submit test drive / quote / reservation leads; only signed-in admins can read/manage
+    match /leads/{leadId} {
+      allow create: if request.resource.data.keys().hasAll(['type', 'customerName', 'email', 'status'])
+                    && request.resource.data.status == 'New';
+      allow read, update, delete: if request.auth != null;
+    }
+  }
+}

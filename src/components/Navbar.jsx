@@ -1,13 +1,21 @@
 import React, { useState, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Volume2, VolumeX, Radio, Warehouse } from 'lucide-react';
+import { Volume2, VolumeX, Radio, Warehouse, Lock } from 'lucide-react';
 import { toggleGarageAudio } from '../utils/audio';
 import brandLogo from '../../images/home page/Need for Speed Garage Logo.png';
 
-export const Navbar = ({ currentView = 'home', activeCategory = 'suv', onNavigate, onSelectCategory }) => {
+export const Navbar = ({
+  currentView = 'home',
+  activeCategory = 'suv',
+  onNavigate,
+  onSelectCategory,
+}) => {
   const [scrolled, setScrolled] = useState(false);
   const [soundActive, setSoundActive] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -24,6 +32,22 @@ export const Navbar = ({ currentView = 'home', activeCategory = 'suv', onNavigat
 
   const handleLinkClick = (e, targetHref, category) => {
     e.preventDefault();
+    setMobileMenuOpen(false);
+
+    if (location.pathname !== '/') {
+      navigate(`/${targetHref}`);
+      setTimeout(() => {
+        if (targetHref === '#home') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          const id = targetHref.replace('#', '');
+          const elem = document.getElementById(id) || document.getElementById('showcase');
+          if (elem) elem.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 100);
+      return;
+    }
+
     if (currentView === 'garage') {
       if (onNavigate) onNavigate('home');
     }
@@ -42,11 +66,15 @@ export const Navbar = ({ currentView = 'home', activeCategory = 'suv', onNavigat
         }
       }
     }, 60);
-    setMobileMenuOpen(false);
   };
 
   const handleGarageClick = () => {
     setMobileMenuOpen(false);
+    if (location.pathname !== '/') {
+      navigate('/garage');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     if (onNavigate) onNavigate('garage');
     window.location.hash = '#garage';
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -67,17 +95,7 @@ export const Navbar = ({ currentView = 'home', activeCategory = 'suv', onNavigat
         {/* Left: Brand Mark */}
         <a
           href="#home"
-          onClick={(e) => {
-            e.preventDefault();
-            if (currentView === 'garage') {
-              if (onNavigate) onNavigate('home');
-            }
-            if (onSelectCategory) {
-              onSelectCategory('all');
-            }
-            window.location.hash = '';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
+          onClick={(e) => handleLinkClick(e, '#home', 'all')}
           className="flex items-center gap-3 group focus:outline-none"
         >
           <div className="relative">
@@ -91,7 +109,7 @@ export const Navbar = ({ currentView = 'home', activeCategory = 'suv', onNavigat
           </div>
         </a>
 
-        {/* Center: Navigation Links (HOME, SUV, SUPERCAR, HYPERCAR, GARAGE) */}
+        {/* Center: Original Navigation Links (HOME, SUV, SUPERCAR, HYPERCAR, GARAGE) */}
         <nav className="hidden md:flex items-center gap-6 lg:gap-8">
           {/* 1. HOME (Shows All Cars) */}
           <a
@@ -102,9 +120,11 @@ export const Navbar = ({ currentView = 'home', activeCategory = 'suv', onNavigat
             }`}
           >
             HOME
-            <span className={`absolute bottom-0 left-0 h-[2px] bg-[#ff1379] shadow-[0_0_8px_#ff1379] transition-all duration-300 ${
-              currentView === 'home' && activeCategory === 'all' ? 'w-full' : 'w-0 group-hover:w-full'
-            }`} />
+            <span
+              className={`absolute bottom-0 left-0 h-[2px] bg-[#ff1379] shadow-[0_0_8px_#ff1379] transition-all duration-300 ${
+                currentView === 'home' && activeCategory === 'all' ? 'w-full' : 'w-0 group-hover:w-full'
+              }`}
+            />
           </a>
 
           {/* 2. SUV (Directs to SUV Collection: Defender & Urus) */}
@@ -116,9 +136,11 @@ export const Navbar = ({ currentView = 'home', activeCategory = 'suv', onNavigat
             }`}
           >
             SUV
-            <span className={`absolute bottom-0 left-0 h-[2px] bg-[#ff1379] shadow-[0_0_8px_#ff1379] transition-all duration-300 ${
-              currentView === 'home' && activeCategory === 'suv' ? 'w-full' : 'w-0 group-hover:w-full'
-            }`} />
+            <span
+              className={`absolute bottom-0 left-0 h-[2px] bg-[#ff1379] shadow-[0_0_8px_#ff1379] transition-all duration-300 ${
+                currentView === 'home' && activeCategory === 'suv' ? 'w-full' : 'w-0 group-hover:w-full'
+              }`}
+            />
           </a>
 
           {/* 3. SUPERCAR */}
@@ -130,9 +152,11 @@ export const Navbar = ({ currentView = 'home', activeCategory = 'suv', onNavigat
             }`}
           >
             SUPERCAR
-            <span className={`absolute bottom-0 left-0 h-[2px] bg-[#ff8000] shadow-[0_0_8px_#ff8000] transition-all duration-300 ${
-              currentView === 'home' && activeCategory === 'supercar' ? 'w-full' : 'w-0 group-hover:w-full'
-            }`} />
+            <span
+              className={`absolute bottom-0 left-0 h-[2px] bg-[#ff8000] shadow-[0_0_8px_#ff8000] transition-all duration-300 ${
+                currentView === 'home' && activeCategory === 'supercar' ? 'w-full' : 'w-0 group-hover:w-full'
+              }`}
+            />
           </a>
 
           {/* 4. HYPERCAR */}
@@ -144,12 +168,14 @@ export const Navbar = ({ currentView = 'home', activeCategory = 'suv', onNavigat
             }`}
           >
             HYPERCAR
-            <span className={`absolute bottom-0 left-0 h-[2px] bg-[#ff2800] shadow-[0_0_8px_#ff2800] transition-all duration-300 ${
-              currentView === 'home' && activeCategory === 'hypercar' ? 'w-full' : 'w-0 group-hover:w-full'
-            }`} />
+            <span
+              className={`absolute bottom-0 left-0 h-[2px] bg-[#ff2800] shadow-[0_0_8px_#ff2800] transition-all duration-300 ${
+                currentView === 'home' && activeCategory === 'hypercar' ? 'w-full' : 'w-0 group-hover:w-full'
+              }`}
+            />
           </a>
 
-          {/* 5. GARAGE Button (Functions as it is) */}
+          {/* 5. GARAGE Button */}
           <button
             onClick={handleGarageClick}
             className={`relative flex items-center gap-2 px-3.5 py-1.5 rounded text-xs sm:text-sm font-display font-bold italic uppercase tracking-[0.2em] transition-all duration-300 cursor-pointer ${
@@ -164,7 +190,7 @@ export const Navbar = ({ currentView = 'home', activeCategory = 'suv', onNavigat
           </button>
         </nav>
 
-        {/* Right: Garage Actions & Audio */}
+        {/* Right: Garage Actions, Audio & Discreet Admin Symbol */}
         <div className="flex items-center gap-3 sm:gap-4">
           {/* Audio Engine Button */}
           <button
@@ -196,6 +222,15 @@ export const Navbar = ({ currentView = 'home', activeCategory = 'suv', onNavigat
             <Radio className="w-3 h-3 text-[#00e5ff]" />
             <span>{currentView === 'garage' ? 'GARAGE ACTIVE' : 'SHOWROOM ACTIVE'}</span>
           </div>
+
+          {/* Stealthy Symbol-Only Admin Entry (blends into dark bar) */}
+          <Link
+            to="/admin"
+            className="hidden sm:inline-flex items-center justify-center p-1.5 text-gray-600/40 hover:text-gray-300/80 transition-colors duration-300 focus:outline-none"
+            aria-label="Management Portal"
+          >
+            <Lock className="w-3 h-3" />
+          </Link>
 
           {/* Mobile Menu Toggle */}
           <button
@@ -249,7 +284,7 @@ export const Navbar = ({ currentView = 'home', activeCategory = 'suv', onNavigat
             <span className="text-[10px] font-mono text-[#ff1379]">ALL CARS</span>
           </button>
 
-          {/* Mobile SUV (Directs to Defender & Urus) */}
+          {/* Mobile SUV */}
           <button
             onClick={(e) => handleLinkClick(e, '#suv', 'suv')}
             className={`text-left text-sm font-display font-bold italic uppercase tracking-[0.2em] p-2.5 rounded flex items-center justify-between transition-colors cursor-pointer ${
@@ -290,7 +325,17 @@ export const Navbar = ({ currentView = 'home', activeCategory = 'suv', onNavigat
 
           <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs font-display text-gray-400">
             <span>SHOWROOM FLEET</span>
-            <span className="text-[#00e5ff]">ONLINE</span>
+            <div className="flex items-center gap-2">
+              <span className="text-[#00e5ff]">ONLINE</span>
+              <Link
+                to="/admin"
+                onClick={() => setMobileMenuOpen(false)}
+                className="p-1 text-gray-600/40 hover:text-gray-300 transition-colors"
+                aria-label="Management Portal"
+              >
+                <Lock className="w-3 h-3" />
+              </Link>
+            </div>
           </div>
         </motion.div>
       )}
