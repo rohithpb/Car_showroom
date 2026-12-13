@@ -34,6 +34,12 @@ export function InteractiveCarViewer({
   const resolvedWebm = useResolvedMedia(videoWebmRaw);
   const resolvedPoster = useResolvedMedia(car?.heroVideoSettings?.poster || car?.image);
 
+  const has360Source = hasFrames || Boolean(spinVideoRaw || videoWebmRaw);
+  const hasCinematicSource = Boolean(
+    (heroVideoRaw || videoWebmRaw) &&
+      (hasFrames || (heroVideoRaw && heroVideoRaw !== spinVideoRaw))
+  );
+
   const has360 = hasFrames || Boolean(resolvedSpinVideo || resolvedWebm);
   const hasCinematic = Boolean(
     (resolvedHeroVideo || resolvedWebm) &&
@@ -78,14 +84,14 @@ export function InteractiveCarViewer({
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [showCallouts, setShowCallouts] = useState(true);
 
-  // Keep valid mode when vehicle changes
+  // Keep valid mode when vehicle changes (without prematurely flipping away while idb:// URL resolves)
   useEffect(() => {
-    if (mode === '360' && !has360) {
-      setMode(hasCinematic ? 'video' : 'gallery');
-    } else if (mode === 'video' && !hasCinematic) {
-      setMode(has360 ? '360' : 'gallery');
+    if (mode === '360' && !has360Source) {
+      setMode(hasCinematicSource ? 'video' : 'gallery');
+    } else if (mode === 'video' && !hasCinematicSource) {
+      setMode(has360Source ? '360' : 'gallery');
     }
-  }, [car?.id, has360, hasCinematic, mode]);
+  }, [car?.id, has360Source, hasCinematicSource, mode]);
 
   // Progressive preloading for ordered image frame sequences
   useEffect(() => {

@@ -138,17 +138,28 @@ export function FirebaseConfigModal({ isOpen, onClose, onSeedFirestore, isFireba
                 ? 'Firebase Web SDK is active (Auth, Firestore & Storage enabled).'
                 : 'Running in Local Persistence Mode until Firebase Web App keys are added.'}
             </span>
-            {isFirebaseConfigured && isFirebaseAuthUser && onSeedFirestore && (
+            {isFirebaseConfigured && onSeedFirestore && (
               <button
                 type="button"
                 onClick={handleSeed}
                 disabled={seeding}
                 className="px-3 py-1.5 rounded bg-[#00e5ff] text-black font-display font-bold uppercase tracking-wider text-[11px] hover:bg-[#33ecff] transition-colors cursor-pointer shrink-0 disabled:opacity-50"
               >
-                {seeding ? 'Seeding...' : 'Seed 4 Cars to Firestore'}
+                {seeding ? 'Syncing...' : 'Sync All Cars to Firestore'}
               </button>
             )}
           </div>
+
+          {isFirebaseConfigured && !isFirebaseAuthUser && (
+            <div className="p-3 rounded-lg border border-[#00e5ff]/25 bg-[#00e5ff]/5 text-[11px] font-mono text-gray-300 space-y-1">
+              <div className="text-[#00e5ff] font-bold uppercase">
+                Cloud Sync Checklist for {projectId}
+              </div>
+              <p>
+                New vehicles &amp; specs are currently saved in your browser database. To enable live cloud sync across devices, open Firebase Console &rarr; <strong>Build &rarr; Firestore Database</strong> (Create database) and <strong>Build &rarr; Authentication</strong> (Enable Email/Password &amp; add <code>admin@gmail.com</code>).
+              </p>
+            </div>
+          )}
 
           <div>
             <label className="block text-[11px] font-display font-bold uppercase tracking-wider text-gray-400 mb-1.5">

@@ -85,18 +85,21 @@ function PublicShowroomHome({ initialView = 'home' }) {
     setActiveCategory(category);
   };
 
-  // Show featured cars in Hero Showcase (or all if none marked featured)
-  const showcasePool = useMemo(() => {
-    const featuredCars = vehicles.filter((v) => v.featured);
-    return featuredCars.length > 0 ? featuredCars : vehicles;
-  }, [vehicles]);
-
+  // Home page displays every showroom vehicle (newly added + existing curated models)
+  // so newly added or duplicated cars are always visible even when bottom catalog is hidden.
   const displayedShowcaseCars = useMemo(() => {
-    if (activeCategory === 'all') return showcasePool;
+    if (activeCategory === 'all') return vehicles;
     return vehicles.filter(
       (v) => mapCategoryToNavBucket(v.filterCategory || v.category) === activeCategory
     );
-  }, [activeCategory, showcasePool, vehicles]);
+  }, [activeCategory, vehicles]);
+
+  const scrollToCarSection = (carId) => {
+    const elem = document.getElementById(carId);
+    if (elem) {
+      elem.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   return (
     <div className="relative min-h-screen bg-[#050608] text-white selection:bg-[#ff1379] selection:text-white">
@@ -116,13 +119,63 @@ function PublicShowroomHome({ initialView = 'home' }) {
 
             <div id="showcase" className="scroll-mt-20" />
 
+            {/* Compact Showroom Fleet Quick-Jump Strip */}
+            {displayedShowcaseCars.length > 0 && (
+              <div className="w-full bg-[#07090e]/90 border-t border-white/10 py-4 px-4 sm:px-8">
+                <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-gray-400">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#ff1379] animate-pulse" />
+                    <span>
+                      {activeCategory === 'all'
+                        ? `SHOWROOM FLEET (${displayedShowcaseCars.length})`
+                        : `${activeCategory.toUpperCase()} FLEET (${displayedShowcaseCars.length})`}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {displayedShowcaseCars.map((car) => (
+                      <button
+                        key={car.id}
+                        type="button"
+                        onClick={() => scrollToCarSection(car.id)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] hover:bg-[#ff1379]/15 border border-white/10 hover:border-[#ff1379]/50 text-[11px] font-display font-bold italic uppercase tracking-wider text-gray-200 hover:text-white transition-all cursor-pointer"
+                      >
+                        <span
+                          className="w-1.5 h-1.5 rounded-full shrink-0"
+                          style={{ backgroundColor: car.accentColor || '#ff1379' }}
+                        />
+                        <span>
+                          {car.year ? `${car.year} ` : ''}
+                          {car.name}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div
               id={activeCategory === 'all' ? 'all-cars' : activeCategory}
               className="relative scroll-mt-20"
             >
-              {displayedShowcaseCars.map((car) => (
-                <CarShowcase key={car.id} car={car} sectionId={car.id} />
-              ))}
+              {displayedShowcaseCars.length > 0 ? (
+                displayedShowcaseCars.map((car) => (
+                  <CarShowcase key={car.id} car={car} sectionId={car.id} />
+                ))
+              ) : (
+                <section className="py-24 px-4 text-center border-t border-white/5">
+                  <p className="text-sm font-display uppercase tracking-[0.2em] text-gray-400 mb-4">
+                    No vehicles currently assigned to this category.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleNavigate('home')}
+                    className="px-5 py-2.5 rounded bg-[#ff1379] text-white text-xs font-display font-bold uppercase tracking-widest cursor-pointer"
+                  >
+                    View Full Showroom Fleet
+                  </button>
+                </section>
+              )}
             </div>
 
             <AboutCollection />

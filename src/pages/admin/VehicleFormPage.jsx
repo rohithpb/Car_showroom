@@ -64,6 +64,17 @@ const EMPTY_FORM = {
   exteriorColor: '',
   interiorTrim: '',
   seatingCapacity: '2 Seater',
+  displacement: '',
+  bodyStyle: '',
+  chassis: '',
+  suspension: '',
+  brakes: '',
+  driveModes: '',
+  dimensions: '',
+  wheelbase: '',
+  weight: '',
+  infotainment: '',
+  audioSystem: '',
   video: '',
   heroVideo: '',
   spinVideo: '',
@@ -667,6 +678,162 @@ export function VehicleFormPage() {
                   placeholder="e.g. Black Leather & Race-Tex"
                   className="w-full px-3 py-2.5 rounded-lg bg-[#050608] border border-white/10 text-sm text-white focus:border-[#ff1379] focus:outline-none"
                 />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-display font-bold uppercase tracking-wider text-gray-400 mb-1">
+                  Displacement
+                </label>
+                <input
+                  type="text"
+                  value={form.displacement}
+                  onChange={(e) => updateField('displacement', e.target.value)}
+                  placeholder="e.g. 3,996 cc"
+                  className="w-full px-3 py-2.5 rounded-lg bg-[#050608] border border-white/10 text-sm text-white focus:border-[#ff1379] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-display font-bold uppercase tracking-wider text-gray-400 mb-1">
+                  Seating Capacity
+                </label>
+                <input
+                  type="text"
+                  value={form.seatingCapacity}
+                  onChange={(e) => updateField('seatingCapacity', e.target.value)}
+                  placeholder="e.g. 2 Seater"
+                  className="w-full px-3 py-2.5 rounded-lg bg-[#050608] border border-white/10 text-sm text-white focus:border-[#ff1379] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-display font-bold uppercase tracking-wider text-gray-400 mb-1">
+                  Body Style / Variants
+                </label>
+                <input
+                  type="text"
+                  value={form.bodyStyle}
+                  onChange={(e) => updateField('bodyStyle', e.target.value)}
+                  placeholder="e.g. Coupe & Spider"
+                  className="w-full px-3 py-2.5 rounded-lg bg-[#050608] border border-white/10 text-sm text-white focus:border-[#ff1379] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {/* Chassis, Suspension, Dimensions & Cabin Tech (Matches Existing Showcase Cars) */}
+            <div className="pt-3 border-t border-white/10 space-y-3">
+              <div className="text-[11px] font-display font-bold uppercase tracking-[0.18em] text-gray-400">
+                Chassis, Dimensions &amp; Cabin Telemetry (Optional — Populates Spec Tabs)
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-[11px] font-display font-bold uppercase tracking-wider text-gray-400 mb-1">
+                    Chassis Architecture
+                  </label>
+                  <input
+                    type="text"
+                    value={form.chassis}
+                    onChange={(e) => updateField('chassis', e.target.value)}
+                    placeholder="e.g. Carbon-Fibre Monocoque"
+                    className="w-full px-3 py-2 rounded-lg bg-[#050608] border border-white/10 text-xs text-white focus:border-[#00e5ff] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-display font-bold uppercase tracking-wider text-gray-400 mb-1">
+                    Suspension
+                  </label>
+                  <input
+                    type="text"
+                    value={form.suspension}
+                    onChange={(e) => updateField('suspension', e.target.value)}
+                    placeholder="e.g. Adaptive Air / Double Wishbone"
+                    className="w-full px-3 py-2 rounded-lg bg-[#050608] border border-white/10 text-xs text-white focus:border-[#00e5ff] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-display font-bold uppercase tracking-wider text-gray-400 mb-1">
+                    Braking System
+                  </label>
+                  <input
+                    type="text"
+                    value={form.brakes}
+                    onChange={(e) => updateField('brakes', e.target.value)}
+                    placeholder="e.g. Carbon-Ceramic 10-Piston"
+                    className="w-full px-3 py-2 rounded-lg bg-[#050608] border border-white/10 text-xs text-white focus:border-[#00e5ff] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-display font-bold uppercase tracking-wider text-gray-400 mb-1">
+                    Dimensions (L × W × H)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.dimensions}
+                    onChange={(e) => updateField('dimensions', e.target.value)}
+                    placeholder="e.g. 4,543 × 2,161 × 1,196 mm"
+                    className="w-full px-3 py-2 rounded-lg bg-[#050608] border border-white/10 text-xs text-white focus:border-[#00e5ff] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-display font-bold uppercase tracking-wider text-gray-400 mb-1">
+                    Wheelbase
+                  </label>
+                  <input
+                    type="text"
+                    value={form.wheelbase}
+                    onChange={(e) => updateField('wheelbase', e.target.value)}
+                    placeholder="e.g. 2,670 mm"
+                    className="w-full px-3 py-2 rounded-lg bg-[#050608] border border-white/10 text-xs text-white focus:border-[#00e5ff] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-display font-bold uppercase tracking-wider text-gray-400 mb-1">
+                    Kerb / Dry Weight
+                  </label>
+                  <input
+                    type="text"
+                    value={form.weight}
+                    onChange={(e) => updateField('weight', e.target.value)}
+                    placeholder="e.g. 1,450 kg"
+                    className="w-full px-3 py-2 rounded-lg bg-[#050608] border border-white/10 text-xs text-white focus:border-[#00e5ff] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-display font-bold uppercase tracking-wider text-gray-400 mb-1">
+                    Drive Modes
+                  </label>
+                  <input
+                    type="text"
+                    value={form.driveModes}
+                    onChange={(e) => updateField('driveModes', e.target.value)}
+                    placeholder="e.g. Comfort, Sport, Track"
+                    className="w-full px-3 py-2 rounded-lg bg-[#050608] border border-white/10 text-xs text-white focus:border-[#00e5ff] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-display font-bold uppercase tracking-wider text-gray-400 mb-1">
+                    Infotainment &amp; Display
+                  </label>
+                  <input
+                    type="text"
+                    value={form.infotainment}
+                    onChange={(e) => updateField('infotainment', e.target.value)}
+                    placeholder="e.g. Digital Track Cluster & Apple CarPlay"
+                    className="w-full px-3 py-2 rounded-lg bg-[#050608] border border-white/10 text-xs text-white focus:border-[#00e5ff] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-display font-bold uppercase tracking-wider text-gray-400 mb-1">
+                    Audio System
+                  </label>
+                  <input
+                    type="text"
+                    value={form.audioSystem}
+                    onChange={(e) => updateField('audioSystem', e.target.value)}
+                    placeholder="e.g. Bowers & Wilkins Surround"
+                    className="w-full px-3 py-2 rounded-lg bg-[#050608] border border-white/10 text-xs text-white focus:border-[#00e5ff] focus:outline-none"
+                  />
+                </div>
               </div>
             </div>
           </section>

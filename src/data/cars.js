@@ -87,6 +87,9 @@ export function buildShowcaseFields(vehicle) {
       name: 'ENGINE & PERFORMANCE',
       specs: [
         { label: 'ENGINE TYPE', value: vehicle.engine || 'Twin-Turbo V8', verified: true },
+        ...(vehicle.displacement
+          ? [{ label: 'DISPLACEMENT', value: vehicle.displacement, verified: true }]
+          : []),
         { label: 'MAX POWER', value: hpDisplay, verified: true },
         { label: 'MAX TORQUE', value: torqueDisplay, verified: true },
         { label: 'TRANSMISSION', value: vehicle.transmission || '8-Speed Automatic', verified: true },
@@ -97,9 +100,17 @@ export function buildShowcaseFields(vehicle) {
     },
     {
       id: 'chassis',
-      name: 'CHASSIS & SPECS',
+      name: 'CHASSIS & BRAKING',
       specs: [
-        { label: 'CATEGORY', value: vehicle.filterCategory || vehicle.category || 'Supercar', verified: true },
+        ...(vehicle.chassis ? [{ label: 'CHASSIS', value: vehicle.chassis, verified: true }] : []),
+        ...(vehicle.suspension
+          ? [{ label: 'SUSPENSION', value: vehicle.suspension, verified: true }]
+          : []),
+        ...(vehicle.brakes ? [{ label: 'BRAKES', value: vehicle.brakes, verified: true }] : []),
+        ...(vehicle.driveModes
+          ? [{ label: 'DRIVE MODES', value: vehicle.driveModes, verified: true }]
+          : []),
+        { label: 'BODY / CATEGORY', value: vehicle.bodyStyle || vehicle.filterCategory || vehicle.category || 'Supercar', verified: true },
         { label: 'FUEL TYPE', value: vehicle.fuelType || 'Petrol', verified: true },
         { label: 'MILEAGE / ODOMETER', value: vehicle.mileage || 'Delivery Mileage', verified: true },
         { label: 'STOCK / VIN', value: `${vehicle.stockNumber || 'N/A'} • ${vehicle.vin || 'N/A'}`, verified: true },
@@ -107,12 +118,33 @@ export function buildShowcaseFields(vehicle) {
     },
     {
       id: 'dimensions',
-      name: 'FINISH & CABIN',
+      name: 'DIMENSIONS & WEIGHT',
       specs: [
-        { label: 'EXTERIOR COLOR', value: vehicle.exteriorColor || 'Obsidian Metallic', verified: true },
-        { label: 'INTERIOR TRIM', value: vehicle.interiorTrim || 'Alcantara & Carbon Fibre', verified: true },
+        ...(vehicle.dimensions
+          ? [{ label: 'EXTERIOR (L × W × H)', value: vehicle.dimensions, verified: true }]
+          : []),
+        ...(vehicle.wheelbase
+          ? [{ label: 'WHEELBASE', value: vehicle.wheelbase, verified: true }]
+          : []),
+        ...(vehicle.weight
+          ? [{ label: 'KERB / DRY WEIGHT', value: vehicle.weight, verified: true }]
+          : []),
         { label: 'SEATING CAPACITY', value: vehicle.seatingCapacity || '2 Seater', verified: true },
         { label: 'MODEL YEAR', value: String(vehicle.year || 2025), verified: true },
+      ],
+    },
+    {
+      id: 'interior',
+      name: 'INTERIOR & TECH',
+      specs: [
+        ...(vehicle.infotainment
+          ? [{ label: 'INFOTAINMENT', value: vehicle.infotainment, verified: true }]
+          : []),
+        ...(vehicle.audioSystem
+          ? [{ label: 'AUDIO SYSTEM', value: vehicle.audioSystem, verified: true }]
+          : []),
+        { label: 'EXTERIOR COLOR', value: vehicle.exteriorColor || 'Obsidian Metallic', verified: true },
+        { label: 'INTERIOR TRIM', value: vehicle.interiorTrim || 'Alcantara & Carbon Fibre', verified: true },
       ],
     },
   ];
@@ -120,11 +152,13 @@ export function buildShowcaseFields(vehicle) {
   const defaultSpecifications = [
     { label: 'VEHICLE', value: `${vehicle.year || ''} ${makeModel || displayName}`.trim(), verified: true },
     { label: 'CATEGORY', value: vehicle.category || vehicle.filterCategory || 'Supercar', verified: true },
-    { label: 'ENGINE', value: vehicle.engine || 'High-Output Powertrain', verified: true },
+    { label: 'BODY STYLE', value: vehicle.bodyStyle || `${vehicle.filterCategory || 'Performance'} (${vehicle.seatingCapacity || '2 Seater'})`, verified: true },
+    { label: 'ENGINE', value: vehicle.displacement ? `${vehicle.engine || 'High-Output Powertrain'} (${vehicle.displacement})` : vehicle.engine || 'High-Output Powertrain', verified: true },
     { label: 'POWER', value: hpDisplay, verified: true },
     { label: 'TORQUE', value: torqueDisplay, verified: true },
     { label: 'DRIVETRAIN', value: `${vehicle.drivetrain || 'AWD'} • ${vehicle.transmission || 'Auto'}`, verified: true },
     { label: 'TOP SPEED', value: `${speedDisplay} • ${accelDisplay} 0–100 km/h`, verified: true },
+    ...(vehicle.weight ? [{ label: 'WEIGHT', value: vehicle.weight, verified: true }] : []),
   ];
 
   const highlights =
@@ -133,11 +167,13 @@ export function buildShowcaseFields(vehicle) {
       : Array.isArray(vehicle.highlights) && vehicle.highlights.length > 0
       ? vehicle.highlights
       : [
-          vehicle.engine || 'Precision Engineered Powertrain',
-          `${hpDisplay} / ${torqueDisplay} Peak Output`,
-          `${vehicle.drivetrain || 'AWD'} Performance Architecture`,
-          `${vehicle.exteriorColor || 'Bespoke'} Exterior Finish`,
-        ];
+          `${vehicle.engine || 'Precision Engineered Powertrain'} (${hpDisplay})`,
+          `${vehicle.drivetrain || 'AWD'} • ${torqueDisplay} Peak Torque`,
+          vehicle.suspension || `${vehicle.transmission || 'Dual-Clutch'} Performance Architecture`,
+          vehicle.brakes || `${vehicle.exteriorColor || 'Bespoke'} Exterior Finish`,
+          ...(vehicle.chassis ? [vehicle.chassis] : []),
+          ...(vehicle.audioSystem ? [vehicle.audioSystem] : []),
+        ].slice(0, 6);
 
   const heroVideoSettings = {
     autoplay: true,

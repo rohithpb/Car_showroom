@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import {
+  getInitialCachedVehicles,
   fetchVehicles,
   saveVehicle,
   removeVehicle,
@@ -9,7 +10,6 @@ import {
   deleteLead,
   seedInitialVehiclesToFirestore,
 } from '../services/showroomService';
-import { seedVehicles } from '../data/cars';
 import { useToast } from './ToastContext';
 import { useAuth } from './AuthContext';
 
@@ -19,9 +19,9 @@ export function ShowroomProvider({ children }) {
   const { addToast } = useToast();
   const { isAuthenticated } = useAuth();
 
-  const [vehicles, setVehicles] = useState(seedVehicles);
+  const [vehicles, setVehicles] = useState(() => getInitialCachedVehicles());
   const [leads, setLeads] = useState([]);
-  const [loadingVehicles, setLoadingVehicles] = useState(true);
+  const [loadingVehicles, setLoadingVehicles] = useState(false);
   const [dataSource, setDataSource] = useState('local');
   const [compareIds, setCompareIds] = useState([]);
   const [isCompareOpen, setIsCompareOpen] = useState(false);
@@ -81,6 +81,7 @@ export function ShowroomProvider({ children }) {
     const clone = {
       ...vehicle,
       id: undefined,
+      sortOrder: undefined,
       model: `${vehicle.model} (Copy)`,
       name: `${vehicle.name} COPY`,
       stockNumber: `${vehicle.stockNumber || 'NFS'}-COPY`,
