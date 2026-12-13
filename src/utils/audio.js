@@ -1,79 +1,116 @@
 /**
- * Ambient Garage Audio Generator (Web Audio API)
- * Generates an understated, cinematic low-frequency synth drone and engine rumble
- * without requiring external sound files.
+ * Garage Atmosphere Audio Controller
+ * Plays and loops the showroom atmosphere track (`/audio/atmosphere.mp3`)
+ * controlled by the top navigation bar's ATMOSPHERE / AUDIO toggle button.
  */
 
-let audioCtx = null;
-let masterGain = null;
-let osc1 = null;
-let osc2 = null;
-let noiseNode = null;
+const ATMOSPHERE_AUDIO_SRC = '/audio/atmosphere.mp3';
+const TARGET_VOLUME = 0.55;
+
+let audioEl = null;
 let isPlaying = false;
+let fadeTimer = null;
+const listeners = new Set();
+
+function notifyListeners() {
+  listeners.forEach((cb) => {
+    try {
+      cb(isPlaying);
+    } catch {
+      // Ignore subscriber errors
+    }
+  });
+}
+
+function clearFade() {
+  if (fadeTimer !== null && typeof window !== 'undefined') {
+    window.clearInterval(fadeTimer);
+    fadeTimer = null;
+  }
+}
+
+function ensureAudioElement() {
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
+  if (!audioEl) {
+    audioEl = new Audio(ATMOSPHERE_AUDIO_SRC);
+    audioEl.loop = true;
+    audioEl.preload = 'auto';
+    audioEl.volume = 0;
+    audioEl.addEventListener('pause', () => {
+      if (isPlaying && audioEl && audioEl.paused) {
+        isPlaying = false;
+        notifyListeners();
+      }
+    });
+    audioEl.addEventListener('play', () => {
+      if (!isPlaying) {
+        isPlaying = true;
+        notifyListeners();
+      }
+    });
+  }
+  return audioEl;
+}
+
+export const isGarageAudioPlaying = () => isPlaying;
+
+export const subscribeGarageAudio = (cb) => {
+  listeners.add(cb);
+  return () => listeners.delete(cb);
+};
 
 export const initGarageAudio = () => {
-  if (typeof window === 'undefined') return false;
+  const el = ensureAudioElement();
+  if (!el) return false;
 
   try {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContext) return false;
-
-    if (!audioCtx) {
-      audioCtx = new AudioContext();
-
-      masterGain = audioCtx.createGain();
-      masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-      masterGain.connect(audioCtx.destination);
-
-      // Low sub drone (55Hz - A1 note)
-      osc1 = audioCtx.createOscillator();
-      osc1.type = 'sawtooth';
-      osc1.frequency.setValueAtTime(55, audioCtx.currentTime);
-
-      const filter1 = audioCtx.createBiquadFilter();
-      filter1.type = 'lowpass';
-      filter1.frequency.setValueAtTime(140, audioCtx.currentTime);
-      filter1.Q.setValueAtTime(3, audioCtx.currentTime);
-
-      osc1.connect(filter1);
-      filter1.connect(masterGain);
-      osc1.start();
-
-      // Atmospheric detuned pad (110Hz - A2 note with subtle flutter)
-      osc2 = audioCtx.createOscillator();
-      osc2.type = 'triangle';
-      osc2.frequency.setValueAtTime(110.5, audioCtx.currentTime);
-
-      const filter2 = audioCtx.createBiquadFilter();
-      filter2.type = 'lowpass';
-      filter2.frequency.setValueAtTime(260, audioCtx.currentTime);
-
-      osc2.connect(filter2);
-      filter2.connect(masterGain);
-      osc2.start();
-    }
-
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
-
-    // Smoothly fade in volume to a comfortable, subtle ambient level
-    masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-    masterGain.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime + 1.2);
+    clearFade();
+    el.volume = 0.05;
+    const playPromise = el.play();
     isPlaying = true;
+    notifyListeners();
+
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise
+        .then(() => {
+          fadeTimer = window.setInterval(() => {
+            if (!audioEl || !isPlaying) {
+              clearFade();
+              return;
+            }
+            const nextVol = Math.min(TARGET_VOLUME, audioEl.volume + 0.06);
+            audioEl.volume = nextVol;
+            if (nextVol >= TARGET_VOLUME) {
+              clearFade();
+            }
+          }, 60);
+        })
+        .catch((err) => {
+          console.warn('Atmosphere audio playback failed:', err);
+          isPlaying = false;
+          notifyListeners();
+        });
+    } else {
+      el.volume = TARGET_VOLUME;
+    }
+
     return true;
   } catch (err) {
-    console.warn('Web Audio could not be initialized:', err);
+    console.warn('Atmosphere audio could not be initialized:', err);
+    isPlaying = false;
+    notifyListeners();
     return false;
   }
 };
 
 export const muteGarageAudio = () => {
-  if (masterGain && audioCtx) {
+  clearFade();
+  isPlaying = false;
+  notifyListeners();
+
+  if (audioEl) {
     try {
-      masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-      masterGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.6);
-      isPlaying = false;
+      audioEl.pause();
       return true;
     } catch {
       // Ignored
@@ -86,7 +123,6 @@ export const toggleGarageAudio = () => {
   if (isPlaying) {
     muteGarageAudio();
     return false;
-  } else {
-    return initGarageAudio();
   }
+  return initGarageAudio();
 };

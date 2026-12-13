@@ -2,7 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Volume2, VolumeX, Radio, Warehouse, Lock } from 'lucide-react';
-import { toggleGarageAudio } from '../utils/audio';
+import {
+  toggleGarageAudio,
+  isGarageAudioPlaying,
+  subscribeGarageAudio,
+} from '../utils/audio';
 import brandLogo from '../../images/home page/Need for Speed Garage Logo.png';
 
 export const Navbar = ({
@@ -12,10 +16,15 @@ export const Navbar = ({
   onSelectCategory,
 }) => {
   const [scrolled, setScrolled] = useState(false);
-  const [soundActive, setSoundActive] = useState(false);
+  const [soundActive, setSoundActive] = useState(() => isGarageAudioPlaying());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    const unsubscribe = subscribeGarageAudio((active) => setSoundActive(active));
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
