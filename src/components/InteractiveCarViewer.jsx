@@ -549,49 +549,29 @@ export function InteractiveCarViewer({
           </AnimatePresence>
         </div>
 
-        {/* SCRUBBER + ANGLE QUICK-JUMP BAR */}
-        {mode === '360' && (
-          <div className="px-3.5 py-2.5 bg-[#090b10] border-t border-white/10 space-y-2">
-            <div className="flex items-center gap-3">
-              <span className="text-[10px] font-mono text-gray-400 shrink-0">
-                {hasFrames
-                  ? `FRAME ${currentFrameIdx + 1}/${frames.length}`
-                  : `${currentTime.toFixed(1)}s / ${videoDuration.toFixed(1)}s`}
-              </span>
-              <input
-                type="range"
-                min={0}
-                max={hasFrames ? Math.max(0, frames.length - 1) : videoDuration || 6}
-                step={hasFrames ? 1 : 0.05}
-                value={hasFrames ? currentFrameIdx : currentTime}
-                onChange={(e) => scrubToPosition(Number(e.target.value))}
-                className="flex-1 accent-[#ff1379] cursor-pointer"
-                aria-label="360 Degree Scrubber"
-              />
+        {/* ANGLE QUICK-JUMP BAR */}
+        {mode === '360' && callouts.length > 0 && (
+          <div className="px-3.5 py-2.5 bg-[#090b10] border-t border-white/10">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[10px] font-mono text-gray-500 mr-1">ANGLES:</span>
+              {callouts.map((c) => {
+                const isActive = activeCallout?.id === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => jumpToCallout(c)}
+                    className={`px-2.5 py-0.5 rounded text-[10px] font-display font-bold uppercase tracking-wider border cursor-pointer transition-all ${
+                      isActive
+                        ? 'bg-[#ff1379]/20 border-[#ff1379] text-white'
+                        : 'bg-white/5 border-white/10 text-gray-400 hover:text-white'
+                    }`}
+                  >
+                    {c.angleLabel || c.title}
+                  </button>
+                );
+              })}
             </div>
-
-            {callouts.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[10px] font-mono text-gray-500 mr-1">ANGLES:</span>
-                {callouts.map((c) => {
-                  const isActive = activeCallout?.id === c.id;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => jumpToCallout(c)}
-                      className={`px-2.5 py-0.5 rounded text-[10px] font-display font-bold uppercase tracking-wider border cursor-pointer transition-all ${
-                        isActive
-                          ? 'bg-[#ff1379]/20 border-[#ff1379] text-white'
-                          : 'bg-white/5 border-white/10 text-gray-400 hover:text-white'
-                      }`}
-                    >
-                      {c.angleLabel || c.title}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
           </div>
         )}
       </div>
